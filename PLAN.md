@@ -133,3 +133,14 @@ resumen de móvil dentro del desplegable "Ver pedido", clic durante el scroll su
 Tolerado y medido: aviso de WebKit "preloaded but not used within a few seconds" solo bajo carga extrema (sin carga no
 aparece; una sola descarga por chunk en los 3 motores).
 `npm run qa` ahora compila y levanta su propio preview y lo frena al terminar (antes reusaba uno que se cayó a mitad).
+
+## Fase 5 · Publicación (2026-12-19)
+
+QA final limpia (168 ✓ · 0 ✗ · 6 omitidos por diseño, 4 workers), build y lint sin errores, Lighthouse ≥ 90 (salvo el SEO
+del 404, con noindex a propósito). Repo público https://github.com/francozehrin/remolino. Vercel: proyecto "remolino"
+(preset Vite), VITE_WHATSAPP_NUMBER en los 3 entornos, producción https://remolino.vercel.app.
+- El preview reveló que `cleanUrls` rompía el rewrite de SPA (404 al recargar /pedido): se sacó.
+- El primer deploy de un proyecto nuevo va a producción en Vercel: la versión con ese bug estuvo ~2 min publicada.
+- `vercel link` conectó el repo: cada push a main publica en producción.
+- Producción verificada: 14 rutas × 3 motores × 2 anchos, pedido completo hasta WhatsApp (214 chequeos), Lighthouse.
+Detalle completo y pendientes en ENTREGA.md.
