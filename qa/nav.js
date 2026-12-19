@@ -1,0 +1,90 @@
+const pw = require(process.env.PW || 'playwright'); const ENGINE = process.env.ENGINE || 'chromium'; const chromium = pw[ENGINE]
+const base = process.argv[2]
+const out = process.argv[3]
+;(async () => {
+  const b = await chromium.launch(ENGINE==='chromium'?{args:['--use-gl=angle','--enable-webgl','--ignore-gpu-blocklist']}:{})
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } })
+  await ctx.addInitScript(() => sessionStorage.setItem('remolino:intro-visto', '1'))
+  const p = await ctx.newPage()
+  const errs = []
+  p.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && errs.push(`${m.type()}: ${m.text()}`))
+  p.on('pageerror', (e) => errs.push('pageerror: ' + e.message))
+  const log = []
+  const state = async (label) => {
+    await p.waitForTimeout(1300)
+    const s = await p.evaluate(() => ({
+      path: location.pathname,
+      h1: document.querySelector('h1')?.getAttribute('aria-label') || document.querySelector('h1')?.textContent,
+      title: document.title,
+      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+      active: document.querySelector('.nav a[aria-current="page"]')?.textContent ?? '—',
+    }))
+    log.push(`${label.padEnd(30)} → ${s.path} | h1: ${s.h1} | nav: ${s.active} | --bg ${s.bg}`)
+  }
+
+  await p.goto(base + '/', { waitUntil: 'networkidle' })
+  await state('inicio')
+  await p.click('.nav >> text=Carta')
+  await p.waitForTimeout(250)
+  await p.screenshot({ path: `${out}/wave-mid.png` })
+  await state('nav Carta')
+  await p.click('.filter-btn:has-text("Café")')
+  await p.waitForTimeout(800)
+  log.push(`filtro Café → ${await p.locator('.menu-grid > li').count()} tarjetas`)
+  await p.click('.filter-btn:has-text("Todas")')
+  await p.waitForTimeout(800)
+  log.push(`filtro Todas → ${await p.locator('.menu-grid > li').count()} tarjetas`)
+  await p.click('.menu-card >> nth=0')
+  await state('tarjeta 1')
+  // la ficha abre el panel de pedido (el precio en vivo está en el botón Agregar)
+  await p.click('.drink-buy .lbtn')
+  await p.waitForSelector('.drawer-cz')
+  await p.waitForTimeout(700)
+  const price = () => p.locator('.cz-add .aprice-n').last().textContent()
+  log.push(`precio inicial ${await price()}`)
+  await p.click('.drawer-cz .seg-opt:has-text("Grande")')
+  await p.waitForTimeout(500)
+  log.push(`Grande → ${await price()}`)
+  await p.click('.drawer-cz .seg-opt:has-text("Avena")')
+  await p.waitForTimeout(500)
+  log.push(`Grande + Avena → ${await price()}`)
+  await p.keyboard.press('Escape')
+  await p.waitForTimeout(900)
+  await p.click('.pager-siguiente')
+  await state('pager Siguiente')
+  await p.goBack()
+  await state('atrás')
+  await p.goBack()
+  await state('atrás')
+  await p.goForward()
+  await state('adelante')
+  await p.click('.nav >> text=Nuestra historia')
+  await state('nav Historia')
+  await p.click('.nav >> text=Locales')
+  await state('nav Locales')
+  await p.click('.map-pin >> nth=1')
+  await p.waitForTimeout(400)
+  log.push(`pin 2 → tarjeta activa: ${await p.textContent('.local-card.is-on .local-name')}`)
+  await p.click('.header-logo')
+  await state('logo')
+  await p.keyboard.press('ArrowRight')
+  await state('home → ArrowRight')
+  await p.click('.info .lbtn')
+  await state('home Ver bebida')
+  await p.goto(base + '/carta/no-existe', { waitUntil: 'networkidle' })
+  await state('bebida inexistente')
+  console.log(log.join('\n'))
+
+  // intro con deep link
+  const c2 = await b.newContext({ viewport: { width: 1440, height: 900 } })
+  const p2 = await c2.newPage()
+  await p2.goto(base + '/locales', { waitUntil: 'domcontentloaded' })
+  await p2.waitForTimeout(500)
+  const introDeep = await p2.isVisible('.intro')
+  await p2.waitForTimeout(4200)
+  console.log('intro en deep link /locales:', introDeep, '→ termina:', !(await p2.isVisible('.intro')))
+  await p2.reload({ waitUntil: 'networkidle' })
+  console.log('intro al recargar:', await p2.isVisible('.intro'))
+  console.log('errores:', errs.length ? errs : 'ninguno')
+  await b.close()
+})()
