@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remolino — matcha &amp; café bar en Córdoba</title>
+    <meta name="description" content="Remolino, matcha &amp; café bar en Córdoba. Matcha ceremonial, lattes y frutas que se arremolinan en cada vaso. Pedí online y retirá en Nueva Córdoba, Güemes o Cerro de las Rosas." />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <meta name="theme-color" content="#C9D8A6" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Remolino" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="Remolino — matcha &amp; café bar en Córdoba" />
+    <meta property="og:description" content="Matcha ceremonial, lattes y frutas que se arremolinan en cada vaso. Armá tu pedido online." />
+    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vaso de Classic Matcha con el logo de Remolino sobre fondo verde" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Remolino — matcha &amp; café bar en Córdoba" />
+    <meta name="twitter:description" content="Matcha ceremonial, lattes y frutas que se arremolinan en cada vaso. Armá tu pedido online." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
+    <script>
+      // Precarga de la imagen más grande del primer render (LCP), solo en la ruta que la usa
+      ;(function () {
+        var p = location.pathname.replace(/\/+$/, '') || '/'
+        var img =
+          p === '/'
+            ? ['/img/cup-matcha.webp', '/img/cup-matcha-md.webp 466w, /img/cup-matcha.webp 828w', '(max-width: 820px) 31vh, 44vh']
+            : p === '/carta'
+              ? ['/img/cup-matcha-sm.webp', '/img/cup-matcha-sm.webp 269w, /img/cup-matcha-md.webp 466w, /img/cup-matcha.webp 828w', '(max-width: 820px) 30vw, (max-width: 1100px) 19vw, 14vw']
+              : null
+        if (!img) return
+        var l = document.createElement('link')
+        l.rel = 'preload'
+        l.as = 'image'
+        l.href = img[0]
+        l.setAttribute('imagesrcset', img[1])
+        l.setAttribute('imagesizes', img[2])
+        l.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(l)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
